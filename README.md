@@ -2,10 +2,11 @@
 
 App para registrar gastos, ver o total por categoria e converter para dólar com a cotação do dia.
 
-🔗 **Acesse:** https://SEU-USUARIO.github.io/controle-de-gastos
+🔗 **Acesse:** https://lucasat2.github.io/controle-de-gastos/
 
-![Print do app](<img width="1366" height="997" alt="image" src="https://github.com/user-attachments/assets/59786ca8-42ef-4b04-8883-2f714e930f7a" />
-)
+## 🤳🏻Print do App
+<img width="1366" height="997" alt="image" src="https://github.com/user-attachments/assets/85e8bf6e-65d3-4276-a311-ce10a3db4171" />
+
 
 ## 🛠️ Tecnologias
 HTML semântico · CSS (Flexbox e Grid) · JavaScript · fetch/async-await · localStorage
