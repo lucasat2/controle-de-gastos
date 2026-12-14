@@ -1,7 +1,9 @@
-// Estado: a fonte da verdade
-let gastos = [];
+// ===== 1. Estado: a lista de gastos é a "fonte da verdade" =====
+const CHAVE = "gastos";
+let gastos = JSON.parse(localStorage.getItem(CHAVE)) || [];
+let cotacaoDolar = null;
 
-// Elementos da tela
+// ===== 2. Elementos da tela =====
 const formulario = document.querySelector("#formulario");
 const campoDescricao = document.querySelector("#descricao");
 const campoValor = document.querySelector("#valor");
@@ -10,8 +12,9 @@ const lista = document.querySelector("#lista");
 const listaCategorias = document.querySelector("#categorias");
 const textoVazio = document.querySelector("#vazio");
 const textoTotal = document.querySelector("#total");
+const textoDolar = document.querySelector("#total-dolar");
 
-// Cálculos (da Aula 5)
+// ===== 3. Funções de cálculo (Aulas 4 e 5) =====
 function formatarReal(valor) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
@@ -27,8 +30,13 @@ function totalPorCategoria(itens) {
   }, {});
 }
 
+// ===== 4. Salvar no navegador (Aula 8) =====
+function salvar() {
+  localStorage.setItem(CHAVE, JSON.stringify(gastos));
+}
+
+// ===== 5. Desenhar a tela a partir do estado (Aula 6) =====
 function render() {
-  // 1. a lista de gastos
   lista.innerHTML = "";
   gastos.forEach((gasto) => {
     const item = document.createElement("li");
@@ -56,47 +64,60 @@ function render() {
     lista.append(item);
   });
 
-  // 2. a mensagem de lista vazia
   textoVazio.hidden = gastos.length > 0;
 
-  // 3. os totais por categoria
   listaCategorias.innerHTML = "";
-  Object.entries(totalPorCategoria(gastos)).forEach(([nome, valor]) => {
+  const totais = totalPorCategoria(gastos);
+  Object.entries(totais).forEach(([nome, valor]) => {
     const li = document.createElement("li");
     li.textContent = `${nome}: ${formatarReal(valor)}`;
     listaCategorias.append(li);
   });
 
-  // 4. o total geral
-  textoTotal.textContent = formatarReal(calcularTotal(gastos));
+  const total = calcularTotal(gastos);
+  textoTotal.textContent = formatarReal(total);
+  if (cotacaoDolar) {
+    const emDolar = total / cotacaoDolar;
+    textoDolar.textContent = emDolar.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  }
 }
 
-// Adicionar
+// ===== 6. Eventos (Aula 6) =====
 formulario.addEventListener("submit", (evento) => {
   evento.preventDefault();
   const descricao = campoDescricao.value.trim();
-  const valor = Number(campoValor.value); // texto → número!
+  const valor = Number(campoValor.value);
   if (descricao === "" || valor <= 0) return;
 
-  gastos.push({
-    id: Date.now(),
-    descricao,
-    valor,
-    categoria: campoCategoria.value,
-  });
+  gastos.push({ id: Date.now(), descricao, valor, categoria: campoCategoria.value });
+  salvar();
   render();
   formulario.reset();
-  campoDescricao.focus(); // cursor volta para o 1º campo
+  campoDescricao.focus();
 });
 
-// Excluir (delegação)
+// Delegação: um só ouvinte para todos os botões de excluir
 lista.addEventListener("click", (evento) => {
   const botao = evento.target.closest(".excluir");
   if (!botao) return;
   const id = Number(botao.dataset.id);
   gastos = gastos.filter((gasto) => gasto.id !== id);
+  salvar();
   render();
 });
 
-// Primeiro desenho da tela
+// ===== 7. Cotação do dólar via API (Aula 7) =====
+async function buscarCotacao() {
+  try {
+    const resposta = await fetch("https://economia.awesomeapi.com.br/json/last/USD-BRL");
+    if (!resposta.ok) throw new Error("Falha na API");
+    const dados = await resposta.json();
+    cotacaoDolar = Number(dados.USDBRL.bid);
+    render();
+  } catch (erro) {
+    textoDolar.textContent = "indisponível";
+  }
+}
+
 render();
+buscarCotacao();
