@@ -1,14 +1,56 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Controle de gastos</title>
-  </head>
-  <body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Gastos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <h1>Controle de Gastos</h1>
 
+    <section class="resumo" aria-live="polite">
+      <div class="caixa">
+        <span>Total gasto</span>
+        <strong id="total">R$ 0,00</strong>
+      </div>
+      <div class="caixa">
+        <span>Em dólar</span>
+        <strong id="total-dolar">carregando...</strong>
+      </div>
+    </section>
 
-    
-    <script src="script.js"></script>
-  </body>
+    <form id="formulario" class="formulario">
+      <label for="descricao">Descrição</label>
+      <input id="descricao" type="text" placeholder="Ex.: Mercado" required>
+
+      <label for="valor">Valor (R$)</label>
+      <input id="valor" type="number" step="0.01" min="0.01" placeholder="Ex.: 49.90" required>
+
+      <label for="categoria">Categoria</label>
+      <select id="categoria">
+        <option>Alimentação</option>
+        <option>Transporte</option>
+        <option>Lazer</option>
+        <option>Contas</option>
+      </select>
+
+      <button type="submit">Adicionar gasto</button>
+    </form>
+
+    <section>
+      <h2>Por categoria</h2>
+      <ul id="categorias" class="categorias"></ul>
+    </section>
+
+    <section>
+      <h2>Gastos</h2>
+      <p id="vazio" class="vazio">Nenhum gasto ainda. Adicione o primeiro!</p>
+      <ul id="lista" class="lista"></ul>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
 </html>
